@@ -39,7 +39,7 @@ export default grammar({
     _escape_encoded: (_) => choice("\\t", "\\r", "\\n"),
     _escape_semicolon: (_) => choice(";", "\\;"),
 
-    variable: ($) => prec.left(repeat1(choice(/[a-zA-Z0-9/_.+-]/, $.escape_sequence, $.variable_ref))),
+    variable: ($) => prec.left(repeat1(choice(/[^\\"{}$]/, "$", $.escape_sequence, $.variable_ref))),
     variable_ref: ($) => choice($.normal_var, $.env_var, $.cache_var),
     normal_var: ($) => seq("$", "{", $.variable, "}"),
     env_var: ($) => seq("$", "ENV", "{", $.variable, "}"),
@@ -69,11 +69,11 @@ export default grammar({
     if_condition: ($) => seq($.if_command, repeat(choice($.body, $.elseif_command, $.else_command)), $.endif_command),
 
     foreach_command: ($) => command($.foreach, $.argument_list),
-    endforeach_command: ($) => command($.endforeach, optional($.argument)),
+    endforeach_command: ($) => command($.endforeach, optional(repeat1($._untrimmed_argument))),
     foreach_loop: ($) => seq($.foreach_command, $.body, $.endforeach_command),
 
     while_command: ($) => command($.while, $.argument_list),
-    endwhile_command: ($) => command($.endwhile, optional(seq(/\s*/, $.argument, /\s*/))),
+    endwhile_command: ($) => command($.endwhile, optional(repeat1($._untrimmed_argument))),
     while_loop: ($) => seq($.while_command, $.body, $.endwhile_command),
 
     function_command: ($) => command($.function, $.argument_list),

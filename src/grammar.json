@@ -70,7 +70,11 @@
           "members": [
             {
               "type": "PATTERN",
-              "value": "[a-zA-Z0-9/_.+-]"
+              "value": "[^\\\\\"{}$]"
+            },
+            {
+              "type": "STRING",
+              "value": "$"
             },
             {
               "type": "SYMBOL",
@@ -606,8 +610,11 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "argument"
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_untrimmed_argument"
+              }
             },
             {
               "type": "BLANK"
@@ -687,21 +694,11 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SEQ",
-              "members": [
-                {
-                  "type": "PATTERN",
-                  "value": "\\s*"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "argument"
-                },
-                {
-                  "type": "PATTERN",
-                  "value": "\\s*"
-                }
-              ]
+              "type": "REPEAT1",
+              "content": {
+                "type": "SYMBOL",
+                "name": "_untrimmed_argument"
+              }
             },
             {
               "type": "BLANK"
