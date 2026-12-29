@@ -157,6 +157,12 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
       return true;
     }
   }
+  if (valid_symbols[BRACKET_COMMENT_CONTENT] &&
+      state->token == BRACKET_COMMENT_OPEN) {
+    parse_bracketed_content(payload, lexer);
+    state->token = lexer->result_symbol = BRACKET_COMMENT_CONTENT;
+    return true;
+  }
   if (lexer->lookahead == '#') {
     if (!valid_symbols[BRACKET_COMMENT_OPEN] && !valid_symbols[LINE_COMMENT]) {
       return false;
@@ -175,12 +181,6 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
 
     mark_end(lexer);
     lexer->result_symbol = LINE_COMMENT;
-    return true;
-  }
-  if (valid_symbols[BRACKET_COMMENT_CONTENT] &&
-      state->token == BRACKET_COMMENT_OPEN) {
-    parse_bracketed_content(payload, lexer);
-    state->token = lexer->result_symbol = BRACKET_COMMENT_CONTENT;
     return true;
   }
   if (valid_symbols[BRACKET_COMMENT_CLOSE] &&
