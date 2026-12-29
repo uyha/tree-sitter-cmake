@@ -157,13 +157,14 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
       return true;
     }
   }
-  if (lexer->lookahead == '#') {
-    if (!valid_symbols[BRACKET_COMMENT_OPEN] && !valid_symbols[LINE_COMMENT]) {
+  if (valid_symbols[BRACKET_COMMENT_OPEN] || valid_symbols[LINE_COMMENT]) {
+    if (lexer->lookahead != '#') {
       return false;
     }
 
     advance(lexer);
-    if (is_open_brackets(payload, lexer)) {
+    if (valid_symbols[BRACKET_COMMENT_OPEN] &&
+        is_open_brackets(payload, lexer)) {
       state->token = lexer->result_symbol = BRACKET_COMMENT_OPEN;
       return true;
     }

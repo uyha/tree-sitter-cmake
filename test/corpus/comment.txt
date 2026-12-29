@@ -66,3 +66,18 @@ Second #Some other line comment
       (argument
         (unquoted_argument))
       (line_comment))))
+
+==========================
+Multi line bracket comment
+==========================
+#[[
+#Some comment
+#]]
+
+---
+
+(source_file
+  (bracket_comment
+    (bracket_comment_open)
+    (bracket_comment_content)
+    (bracket_comment_close)))
