@@ -265,7 +265,15 @@
           "named": true
         },
         {
+          "type": "bracket_comment",
+          "named": true
+        },
+        {
           "type": "endforeach",
+          "named": true
+        },
+        {
+          "type": "line_comment",
           "named": true
         }
       ]
@@ -341,7 +349,15 @@
           "named": true
         },
         {
+          "type": "bracket_comment",
+          "named": true
+        },
+        {
           "type": "endwhile",
+          "named": true
+        },
+        {
+          "type": "line_comment",
           "named": true
         }
       ]
