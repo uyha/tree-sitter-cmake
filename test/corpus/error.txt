@@ -1,0 +1,16 @@
+=====================
+Recovering from error
+=====================
+
+stray
+message()
+message()
+
+---
+
+(source_file
+  (normal_command
+    (identifier)
+    (ERROR))
+  (normal_command
+    (identifier)))

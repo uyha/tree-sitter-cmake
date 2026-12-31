@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include <string.h>
 #include <wctype.h>
 
@@ -16,8 +17,15 @@ enum TokenType {
 
 struct TreeSitterCMakeState {
   unsigned level;
+
+  bool valid_token;
   enum TokenType token;
 };
+
+static bool holding_token(struct TreeSitterCMakeState const *state,
+                          enum TokenType token) {
+  return state->valid_token && state->token == token;
+}
 
 #define STATE_SIZE sizeof(struct TreeSitterCMakeState)
 
@@ -127,6 +135,7 @@ void tree_sitter_cmake_external_scanner_deserialize(void *payload,
     memcpy(payload, buffer, length);
   } else {
     struct TreeSitterCMakeState *state = payload;
+    state->valid_token = false;
     state->level = 0;
   }
 }
@@ -141,19 +150,22 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
   if (valid_symbols[BRACKET_ARGUMENT_OPEN]) {
     if (is_open_brackets(payload, lexer)) {
       state->token = lexer->result_symbol = BRACKET_ARGUMENT_OPEN;
+      state->valid_token = true;
       return true;
     }
   }
   if (valid_symbols[BRACKET_ARGUMENT_CONTENT] &&
-      state->token == BRACKET_ARGUMENT_OPEN) {
+      holding_token(state, BRACKET_ARGUMENT_OPEN)) {
     parse_bracketed_content(payload, lexer);
     state->token = lexer->result_symbol = BRACKET_ARGUMENT_CONTENT;
+    state->valid_token = true;
     return true;
   }
   if (valid_symbols[BRACKET_ARGUMENT_CLOSE] &&
-      state->token == BRACKET_ARGUMENT_CONTENT) {
+      holding_token(state, BRACKET_ARGUMENT_CONTENT)) {
     if (is_close_brackets(payload, lexer)) {
       lexer->result_symbol = BRACKET_ARGUMENT_CLOSE;
+      state->valid_token = false;
       return true;
     }
   }
@@ -166,6 +178,7 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
     if (valid_symbols[BRACKET_COMMENT_OPEN] &&
         is_open_brackets(payload, lexer)) {
       state->token = lexer->result_symbol = BRACKET_COMMENT_OPEN;
+      state->valid_token = true;
       return true;
     }
 
@@ -179,15 +192,17 @@ bool tree_sitter_cmake_external_scanner_scan(void *payload, TSLexer *lexer,
     return true;
   }
   if (valid_symbols[BRACKET_COMMENT_CONTENT] &&
-      state->token == BRACKET_COMMENT_OPEN) {
+      holding_token(state, BRACKET_COMMENT_OPEN)) {
     parse_bracketed_content(payload, lexer);
     state->token = lexer->result_symbol = BRACKET_COMMENT_CONTENT;
+    state->valid_token = true;
     return true;
   }
   if (valid_symbols[BRACKET_COMMENT_CLOSE] &&
-      state->token == BRACKET_COMMENT_CONTENT) {
+      holding_token(state, BRACKET_COMMENT_CONTENT)) {
     if (is_close_brackets(payload, lexer)) {
       lexer->result_symbol = BRACKET_COMMENT_CLOSE;
+      state->valid_token = false;
       return true;
     }
   }
